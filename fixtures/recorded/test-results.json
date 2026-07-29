@@ -1,0 +1,83 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "00006032-0000313A1A04801C",
+      "deviceName" : "My Mac",
+      "modelName" : "Mac Studio",
+      "osBuildNumber" : "25D125",
+      "osVersion" : "26.3",
+      "platform" : "macOS"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "SampleTests.swift:12: failed - failing on purpose so the decoder has something to find",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "0.43s",
+                  "durationInSeconds" : 0.43354499340057373,
+                  "name" : "testFails()",
+                  "nodeIdentifier" : "SampleTests/testFails()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Sample/SampleTests/SampleTests/testFails",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                },
+                {
+                  "duration" : "0.00071s",
+                  "durationInSeconds" : 0.0007050037384033203,
+                  "name" : "testPasses()",
+                  "nodeIdentifier" : "SampleTests/testPasses()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Sample/SampleTests/SampleTests/testPasses",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "Test skipped - skipped on purpose",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "0.0012s",
+                  "durationInSeconds" : 0.0011879205703735352,
+                  "name" : "testSkips()",
+                  "nodeIdentifier" : "SampleTests/testSkips()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Sample/SampleTests/SampleTests/testSkips",
+                  "nodeType" : "Test Case",
+                  "result" : "Skipped"
+                }
+              ],
+              "name" : "SampleTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/Sample/SampleTests/SampleTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "SampleTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/Sample/SampleTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "Sample",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

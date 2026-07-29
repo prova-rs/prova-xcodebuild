@@ -1,0 +1,31 @@
+name: Test
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test:
+    name: Lint & self-test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both halves are load-bearing. macOS runs everything. Linux runs the decoding proofs
+        # and SKIPS the rest — which is the point: it proves `requires = { "xcodebuild" }` gates
+        # cleanly rather than failing, and that the decoder itself needs no Xcode at all.
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        if: runner.os == 'macOS'
+        run: brew install xcodegen
+
+      # Installs a released prova, puts it on PATH, and runs the suite in prova.toml.
+      - name: Run the plugin's self-test
+        uses: prova-rs/run-action@v1
+
+      # prova is now on PATH — check the plugin conforms to the namespacing grammar.
+      - name: Lint the plugin
+        run: prova plugin lint init.lua

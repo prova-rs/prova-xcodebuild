@@ -1,0 +1,24 @@
+{
+  "errors" : [
+
+  ],
+  "values" : [
+    {
+      "disabledTests" : [
+
+      ],
+      "enabledTests" : [
+        {
+          "identifier" : "SampleTests/SampleTests/testFails()"
+        },
+        {
+          "identifier" : "SampleTests/SampleTests/testPasses()"
+        },
+        {
+          "identifier" : "SampleTests/SampleTests/testSkips()"
+        }
+      ],
+      "testPlan" : "Sample"
+    }
+  ]
+}

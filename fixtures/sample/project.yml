@@ -1,0 +1,37 @@
+---
+# The plugin's self-test needs an Xcode scheme with tests in it, and nothing more. This is a
+# unit-test bundle with no host application on purpose: it runs headlessly, in seconds, on any
+# machine with Xcode — no window server, no signing identity, no GUI session. Driving a UI is a
+# consumer's concern; what this fixture exercises is the runner and the decoder.
+#
+# The .xcodeproj is generated into a scratch copy at proof time and never written here.
+name: Sample
+
+options:
+  bundleIdPrefix: dev.prova.xcodebuild
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+targets:
+  SampleTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: true
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  Sample:
+    build:
+      targets:
+        SampleTests: [test]
+    test:
+      targets:
+        - SampleTests

@@ -169,9 +169,18 @@ end
 --- Whether xcodebuild can be used here. Returns a plain boolean, which is what
 --- `runtime.capability` requires — returning a string is read as a VERSION, so a helpful
 --- explanation turns a clean skip into a hard configuration error.
+---
+--- The pcall is load-bearing: `shell.run` RAISES when the binary is absent, and `check = false`
+--- suppresses a non-zero exit, not a failure to spawn. Without it this predicate throws on
+--- exactly the machines it exists to answer for.
+---
+--- `command` is a seam for proving that: pass a name that cannot exist and the false branch is
+--- reachable from any platform, including one where Xcode is installed.
+---@param command string|nil defaults to "xcodebuild"
 ---@return boolean
-function xcodebuild.available()
-	return shell.run({ "xcodebuild", "-version" }, { check = false }):ok()
+function xcodebuild.available(command)
+	local ok, result = pcall(shell.run, { command or "xcodebuild", "-version" }, { check = false })
+	return ok and result:ok()
 end
 
 --- List the tests a run would execute, without executing them. Builds first — Xcode cannot

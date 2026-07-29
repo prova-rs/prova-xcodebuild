@@ -56,9 +56,11 @@ local xcodebuild = {}
 ---@return xcodebuild.Project
 function xcodebuild.project(opts) end
 
---- Whether xcodebuild can be used here. A plain boolean, as `runtime.capability` requires.
+--- Whether xcodebuild can be used here. A plain boolean, as `runtime.capability` requires —
+--- false rather than an error when the tool is absent.
+---@param command string|nil binary to probe; defaults to "xcodebuild"
 ---@return boolean
-function xcodebuild.available() end
+function xcodebuild.available(command) end
 
 --- List the tests a run would execute, without executing them. Builds first.
 ---@param ctx prova.Context

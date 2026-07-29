@@ -149,9 +149,14 @@ prova.test("build_for_testing lets many runs share one compile", REQUIRES_XCODE,
 	t:expect(run.cases):has_length(1)
 end)
 
-prova.test("available() answers with a boolean", {
-	proves = "runtime.capability predicates must return a boolean — a returned string is read "
-		.. "as a VERSION, so a helpful explanation turns a clean skip into a hard config error.",
+prova.test("available() answers false for a missing tool instead of raising", {
+	proves = "the predicate exists to be called where Xcode may be ABSENT, and that is exactly "
+		.. "where `shell.run` raises: `check = false` suppresses a non-zero exit, not a failure "
+		.. "to spawn. runtime.capability reads a raised error as a hard config failure rather "
+		.. "than a skip, so throwing here breaks every consumer on a machine without Xcode. "
+		.. "This shipped broken and the Linux CI job caught it within a minute of the first "
+		.. "push — hence the probe seam, so the false branch is reachable from any platform.",
 }, function(t)
-	t:expect(type(xcodebuild.available())):equals("boolean")
+	t:expect(xcodebuild.available("prova-xcodebuild-no-such-binary")):equals(false)
+	t:expect(type(xcodebuild.available()), "and a boolean either way"):equals("boolean")
 end)

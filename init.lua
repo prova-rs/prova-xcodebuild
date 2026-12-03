@@ -2,7 +2,7 @@
 --
 -- `xcodebuild test` reports through a build log and an .xcresult bundle. A suite that shells out
 -- to it can only grep for "TEST SUCCEEDED", which collapses every case into one opaque pass/fail
--- and throws away the failure messages. This plugin runs the same commands and decodes the
+-- and throws away the failure messages. This package runs the same commands and decodes the
 -- results instead: one entry per test case, with its identifier, outcome, duration and — when it
 -- failed — the assertion text.
 --
@@ -24,6 +24,15 @@ local xcodebuild = {}
 -- ── The command surface ─────────────────────────────────────────────────────
 
 local DEFAULT_DESTINATION = "platform=macOS"
+
+-- `ctx:tempdir()` is one directory per test, the same on every call. Two runs in one test must not
+-- share a result bundle (xcodebuild refuses to overwrite one, and the next decode would read the
+-- previous run's results), so each output gets a name of its own inside it.
+local outputs = 0
+local function fresh_path(ctx, stem, ext)
+	outputs = outputs + 1
+	return string.format("%s/%s-%d%s", ctx:tempdir(), stem, outputs, ext)
+end
 
 --- Describe what to drive. Returns an opaque handle the other calls accept.
 ---
@@ -188,7 +197,7 @@ end
 ---@return string[] enabled, string[] disabled
 function xcodebuild.enumerate(ctx, app, opts)
 	opts = opts or {}
-	local output = ctx:tempdir() .. "/enumeration.json"
+	local output = fresh_path(ctx, "enumeration", ".json")
 
 	local argv, push = base_argv(app)
 	push("test", "-enumerate-tests")
@@ -229,7 +238,7 @@ function xcodebuild.test(ctx, app, opts)
 
 	-- xcodebuild refuses to overwrite an existing result bundle, so this has to be a path that
 	-- does not exist yet inside a directory the scope will clean up.
-	local xcresult = ctx:tempdir() .. "/run.xcresult"
+	local xcresult = fresh_path(ctx, "run", ".xcresult")
 
 	local argv, push = base_argv(app)
 	push(opts.without_building and "test-without-building" or "test")
@@ -260,6 +269,13 @@ function xcodebuild.test(ctx, app, opts)
 	}, { check = true, timeout = "300s" })
 
 	local cases = xcodebuild.decode_results(dump.stdout)
+
+	-- xcodebuild writes a bundle even for a run that never reached testing, such as a scheme that
+	-- doesn't exist. A failed run that reports no case died before testing: raise with the log, as
+	-- for a missing bundle, rather than hand back an empty result that reads as "zero tests".
+	if not result:ok() and #cases == 0 then
+		error("xcodebuild failed before running any test\n" .. output)
+	end
 	local failures, passed, skipped = {}, 0, 0
 	for _, case in ipairs(cases) do
 		if case.result == "Failed" then

@@ -23,9 +23,26 @@ jobs:
         run: brew install xcodegen
 
       # Installs a released prova, puts it on PATH, and runs the suite in prova.toml.
-      - name: Run the plugin's self-test
+      - name: Run the package's self-test
         uses: prova-rs/run-action@v1
 
-      # prova is now on PATH — check the plugin conforms to the namespacing grammar.
-      - name: Lint the plugin
-        run: prova plugin lint init.lua
+      # prova is now on PATH — check the package conforms to the namespacing grammar.
+      - name: Lint the package
+        run: prova package lint init.lua
+
+      # The design docs are the spec (docs/design/). macOS ran every proof, so every claim must be
+      # attested. Linux skipped the Xcode proofs, so it attests the decoding claims by address.
+      - name: Every claim proven
+        if: runner.os == 'macOS'
+        run: prova attest
+
+      - name: Every claim this runner can prove, proven
+        if: runner.os != 'macOS'
+        run: |
+          for claim in project-description one-entry-per-case failure-messages bundle-qualified \
+                       decode-enumeration summarize available; do
+            prova attest "$claim"
+          done
+
+      - name: Every proof backed by a claim
+        run: prova specs backfill

@@ -1,24 +1,26 @@
 # prova-xcodebuild
 
-A library plugin for [Prova](https://github.com/prova-rs/prova) — run Xcode test bundles and
+A library package for [Prova](https://github.com/prova-rs/prova) — run Xcode test bundles and
 decode what they did.
 
 `xcodebuild test` reports through a build log and an `.xcresult` bundle. A suite that shells out
 to it can only grep for `TEST SUCCEEDED`, which collapses every case into one opaque pass/fail
-and throws away the assertion text. This plugin runs the same commands and decodes the results
+and throws away the assertion text. This package runs the same commands and decodes the results
 instead: **one entry per test case**, with its identifier, outcome, duration, and — when it
 failed — the message.
 
 It drives XCTest, Swift Testing and XCUITest alike, because it works at the scheme level. What
-it is *not* is a UI driver: the assertions live in your Swift test bundle, and this plugin runs
+it is *not* is a UI driver: the assertions live in your Swift test bundle, and this package runs
 that bundle and reads the results. To drive an app you do **not** own, you want
 [prova-macos-ui](https://github.com/anemnez/prova-macos-ui) instead.
 
 ## Use it
 
+Declare it in your `prova.toml` (prova 0.30 or later):
+
 ```toml
-[plugins]
-xcodebuild = { git = "https://github.com/prova-rs/prova-xcodebuild", tag = "v1" }
+[dependencies]
+xcodebuild = "prova-rs/prova-xcodebuild@v1"
 ```
 
 ```lua
@@ -112,18 +114,31 @@ functions over the JSON text. Exposed because they are the part that is testable
 Xcode at test time. Gate with `requires = { "xcodebuild" }` so tests skip cleanly where it is
 absent — on Linux CI, for instance.
 
-The decoding half has no such requirement, which is why this plugin's own decoding proofs run
+The decoding half has no such requirement, which is why this package's own decoding proofs run
 anywhere: they read JSON recorded from real Xcode runs, under `fixtures/recorded/`.
 `xcresulttool`'s CLI has changed across Xcode releases (the legacy API was deprecated in 16), so
 when it changes again those recorded fixtures are where it surfaces — as a diff, rather than as
 a mystery in somebody's CI.
 
+## Design
+
+The package's contract lives in [`docs/design/contract.md`](docs/design/contract.md), declared as
+Prova's spec source in `prova.toml`. Each normative statement there carries a `<!-- claim: id -->`
+anchor, and each proof in `proofs/` names the claims it proves with `covers`. CI runs on macOS,
+where every proof runs and `prova attest` checks every claim, and on Ubuntu, where only the
+decoding proofs run and CI checks those claims by address.
+
 ## Develop
 
 ```bash
 prova                        # decoding proofs run anywhere; the rest need Xcode + xcodegen
-prova plugin lint init.lua   # check the plugin conforms to the namespacing grammar
+prova package lint init.lua  # check the namespacing grammar
+prova attest                 # every claim proven; passes only where Xcode ran the suite
+prova specs backfill         # every proof backed by a claim
 ```
+
+When you change the API, update the contract first, then the proof that covers the claim, then the
+code.
 
 The running proofs generate a throwaway Xcode project from `fixtures/sample/` — a unit-test
 bundle with no host app, so it runs headlessly in under a second. It ships one passing test, one
